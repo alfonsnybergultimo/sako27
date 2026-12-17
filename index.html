@@ -117,6 +117,8 @@ header{background:var(--blk);color:#fff;padding:18px 16px 0}
 .layer.open .a{display:block}
 .layer .a p{margin:0 0 8px}
 .layer.locked{opacity:.55}
+.layer.next{opacity:1}
+.layer .nx{margin-top:12px;width:100%}
 .layer.locked h3::after{content:" · locked";font-weight:300;color:var(--soft);font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:99px;border:0;background:var(--ink);color:var(--card);font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
@@ -237,9 +239,9 @@ function cust(id){
   v.innerHTML=`<div class="rule"><p><b>Answer only what is asked.</b> Never volunteer the next layer. Unlock a layer when they ask a question that earns it, in any wording.</p></div>
   <div class="card"><p class="lbl">${c.round} · ${esc(c.sub)}</p><h2>${c.who}</h2><p class="act">${c.act}</p></div>
   <div class="meter"><div class="bar"><i style="width:${n/c.layers.length*100}%"></i></div><strong>Depth ${n} of ${c.layers.length}</strong></div>
-  ${c.layers.map((l,i)=>`<div class="layer ${i<n?'open':'locked'}"><p class="q">Unlock when they ask: ${l[0]}</p><h3>${i+1}. ${l[1]}</h3><div class="a">${l[2].map(p=>`<p>${p}</p>`).join('')}</div></div>`).join('')}
-  <div class="row">${n<c.layers.length?'<button class="btn" id="nx" type="button">They earned the next layer</button>':''}<button class="btn ghost" id="rs" type="button">Start over</button></div>`;
-  const nx=$('#nx');if(nx)nx.onclick=()=>{n++;store.set(id,n);draw()};
+  ${c.layers.map((l,i)=>`<div class="layer ${i<n?'open':i===n?'locked next':'locked'}" id="ly${i}"><p class="q">Unlock when they ask: ${l[0]}</p><h3>${i+1}. ${l[1]}</h3><div class="a">${l[2].map(p=>`<p>${p}</p>`).join('')}</div>${i===n?'<button class="btn nx" type="button">They earned this layer</button>':''}</div>`).join('')}
+  <div class="row"><button class="btn ghost" id="rs" type="button">Start over</button></div>`;
+  const nx=v.querySelector('.nx');if(nx)nx.onclick=()=>{n++;store.set(id,n);draw();const o=$('#ly'+(n-1));if(o)o.scrollIntoView({block:'nearest',behavior:'smooth'})};
   $('#rs').onclick=()=>{n=1;store.set(id,n);draw();scrollTo(0,0)};
  };
  draw();
